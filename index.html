@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ouvidoria Interna</title>
+<style>
+  :root{
+    --navy:#042C53; --amber:#EF9F27; --amber-600:#d98a12;
+    --paper:#F6F3EC; --surface:#fff; --ink:#182333; --muted:#6c7480;
+    --line:#e6e1d5; --line-strong:#d6cfbf; --ok:#1f8a5b; --ok-bg:#e7f5ee;
+    --warn:#b4441f; --warn-bg:#fbeae3; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+    min-height:100vh;background-color:var(--navy);
+    display:flex;align-items:center;justify-content:center}
+
+  .bg-logo{position:fixed;inset:-25px;z-index:-1;pointer-events:none;
+    background-color:var(--navy);
+    background-image:
+      linear-gradient(rgba(4,44,83,.78), rgba(4,44,83,.78)),
+      url('logo.png'),
+      url('logo.png');
+    background-repeat:no-repeat, no-repeat, no-repeat;
+    background-position:center, left calc((100vw - 600px)/4 - 170px) top 38%, right calc((100vw - 600px)/4 - 170px) top 38%;
+    background-size:cover, 340px auto, 340px auto;
+    transition:transform .2s ease-out;
+    will-change:transform}
+
+  .wrap{max-width:600px;width:100%;margin:0 auto;padding:40px 20px;transform:translateY(-200px)}
+
+  header{text-align:center;margin-bottom:24px}
+  header .brand{font-size:20px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;margin:0}
+  header h2{font-size:26px;font-weight:600;margin:6px 0 8px;color:#fff}
+  header h3{color:rgba(255,255,255,.72);font-size:15px;font-weight:500;margin:0;max-width:46ch;margin-inline:auto;line-height:1.5}
+
+  @media (prefers-reduced-motion:reduce){
+    .bg-logo{transition:none}
+  }
+
+  .card{background:rgba(255,255,255,1);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:0 1px 2px rgba(4,44,83,.05),0 12px 34px rgba(4,44,83,.08);padding:26px}
+
+  .field{margin-bottom:20px}
+  .field:last-child{margin-bottom:0}
+  label.lbl{display:block;font-weight:600;font-size:16px;margin-bottom:8px}
+  .opt{font-weight:500;color:var(--muted);font-size:12px}
+
+  input[type=text],textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--surface);
+    border:1px solid var(--line-strong);border-radius:10px;padding:11px 13px}
+  textarea{resize:vertical;min-height:110px;line-height:1.5}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:#0E2D53;box-shadow:0 0 0 3px rgba(14,45,83,.18)}
+  input:disabled{background:var(--paper);color:var(--muted)}
+  select{appearance:none;background-repeat:no-repeat;background-position:right 13px center;padding-right:38px;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236c7480' stroke-width='2'><path d='M4 6l4 4 4-4'/></svg>")}
+
+  .custom-select{position:relative}
+  .select-native{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+  .select-trigger{width:100%;font:inherit;text-align:left;color:var(--ink);background:var(--surface);
+    border:1px solid var(--line-strong);border-radius:10px;padding:11px 13px;cursor:pointer;
+    display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .select-trigger:focus-visible{outline:none;border-color:#0E2D53;box-shadow:0 0 0 3px rgba(14,45,83,.18)}
+  .select-trigger .chev{width:14px;height:14px;flex:none;color:var(--muted);transition:transform .15s}
+  .custom-select.open .select-trigger{border-color:#0E2D53;box-shadow:0 0 0 3px rgba(14,45,83,.18)}
+  .custom-select.open .select-trigger .chev{transform:rotate(180deg)}
+  .select-panel{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--surface);
+    border:1px solid var(--line-strong);border-radius:10px;box-shadow:0 10px 28px rgba(4,44,83,.18);
+    padding:6px;z-index:20;max-height:240px;overflow-y:auto;display:none}
+  .custom-select.open .select-panel{display:block}
+  .select-option{padding:9px 11px;border-radius:7px;cursor:pointer;font-size:14px}
+  .select-option:hover{background:var(--paper)}
+  .select-option.selected{background:#0E2D53;color:#fff}
+
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  @media(max-width:480px){.seg{grid-template-columns:repeat(2,1fr)}}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label{display:block;border:1px solid var(--line-strong);border-radius:10px;padding:11px 6px;
+    cursor:pointer;text-align:center;font-weight:600;font-size:13.5px;user-select:none}
+  .seg input:checked + label{border-color:#0E2D53;background:#0E2D53;color:#fff}
+
+  .switchbox{display:flex;align-items:flex-start;gap:12px;background:var(--paper);
+    border:1px solid var(--line);border-radius:12px;padding:14px 15px;cursor:pointer}
+  .switch{position:relative;width:44px;height:24px;flex:none;margin-top:1px}
+  .switch input{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:2;margin:0}
+  .track{position:absolute;inset:0;background:#c9c2b3;border-radius:999px;pointer-events:none}
+  .knob{position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;
+    transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.25);pointer-events:none}
+  .switch input:checked ~ .track{background:#0E2D53}
+  .switch input:checked ~ .knob{transform:translateX(20px)}
+  .switchbox .txt strong{display:block;font-size:14px}
+  .switchbox .txt span{color:var(--muted);font-size:12.5px}
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:480px){.row2{grid-template-columns:1fr}}
+
+  .btn{border:0;font:inherit;font-weight:600;cursor:pointer;border-radius:11px}
+  .btn-primary{background:#0E2D53;color:#fff;padding:13px 20px;font-size:15px;width:100%}
+  .btn-primary:hover{background:#0a2340}
+  .btn-primary:disabled{opacity:.6;cursor:default}
+  .btn-ghost{background:transparent;border:1px solid var(--line-strong);color:var(--ink);padding:9px 14px;font-size:13.5px}
+
+  .err{color:var(--warn);background:var(--warn-bg);border-radius:8px;padding:10px 12px;font-size:13px;margin-top:12px}
+  .hidden{display:none !important}
+
+  .done{text-align:center;padding:10px 4px}
+  .done h2{font-size:22px;margin:0 0 8px}
+  .done p{color:var(--muted);margin:0 auto 18px;max-width:42ch;line-height:1.5}
+  .proto{display:inline-block;font-family:ui-monospace,Consolas,monospace;font-size:15px;font-weight:600;
+    color:#0E2D53;background:var(--paper);border:1px dashed var(--line-strong);border-radius:10px;
+    padding:10px 16px;margin-bottom:20px}
+</style>
+</head>
+<body>
+<div class="bg-logo" id="bgLogo"></div>
+<div class="wrap">
+  <header>
+    <h2>Ouvidoria Interna</h2>
+    <h3>Use este canal para relatar problemas, sugestões ou elogios. Você pode se identificar ou enviar de forma anônima.</h3>
+  </header>
+
+  <div class="card" id="formCard">
+    <form id="form">
+      <div class="field">
+        <label class="lbl">Tipo de manifestação</label>
+        <div class="seg" id="tipoSeg">
+          <input type="radio" name="tipo" id="tipo-reclamacao" value="Reclamação" checked>
+          <label for="tipo-reclamacao">Reclamação</label>
+          <input type="radio" name="tipo" id="tipo-sugestao" value="Sugestão">
+          <label for="tipo-sugestao">Sugestão</label>
+          <input type="radio" name="tipo" id="tipo-elogio" value="Elogio">
+          <label for="tipo-elogio">Elogio</label>
+          <input type="radio" name="tipo" id="tipo-outro" value="Outro">
+          <label for="tipo-outro">Outro</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="switchbox">
+          <span class="switch">
+            <input type="checkbox" id="anonimo">
+            <span class="track"></span>
+            <span class="knob"></span>
+          </span>
+          <span class="txt">
+            <strong>Enviar de forma anônima</strong>
+            <span>Se ativado, seu nome e contato não são enviados.</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="field row2">
+        <div>
+          <label class="lbl" for="nome">Nome <span class="opt">(opcional)</span></label>
+          <input type="text" id="nome" maxlength="120" placeholder="Seu Nome">
+        </div>
+        <div>
+          <label class="lbl" for="contato">Contato <span class="opt">(opcional)</span></label>
+          <input type="text" id="contato" maxlength="120" placeholder="E-mail ou telefone">
+        </div>
+      </div>
+
+      <div class="field row2">
+        <div>
+          <label class="lbl" for="setorOrigem">Seu setor</label>
+          <select id="setorOrigem">
+            <option value="Prefiro não informar">Prefiro não informar</option>
+            <option value="Jurídico">Jurídico</option>
+            <option value="Comercial">Comercial</option>
+            <option value="Administrativo">Administrativo</option>
+            <option value="RH">RH</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="setorRelacionado">Setor relacionado</label>
+          <select id="setorRelacionado">
+            <option value="Não se aplica" selected>Não se aplica</option>
+            <option value="Jurídico">Jurídico</option>
+            <option value="Comercial">Comercial</option>
+            <option value="Administrativo">Administrativo</option>
+            <option value="RH">RH</option>
+            <option value="Geral/Escritório">Geral/Escritório</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="lbl" for="mensagem">Mensagem</label>
+        <textarea id="mensagem" maxlength="4000" required placeholder="Escreva aqui o que você gostaria de registrar, quanto mais detalhes, melhor iremos entender e agir."></textarea>
+      </div>
+
+      <div class="field">
+        <button type="submit" class="btn btn-primary" id="submitBtn">Enviar Mensagem</button>
+        <div class="err hidden" id="errBox"></div>
+      </div>
+    </form>
+  </div>
+
+  <div class="card done hidden" id="doneCard">
+    <h2>Manifestação enviada</h2>
+    <p>Guarde o protocolo abaixo caso precise fazer referência a este envio.</p>
+    <div class="proto" id="protoText">OUV-0000-0000</div>
+    <div>
+      <button class="btn btn-ghost" id="newBtn">Enviar outra manifestação</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Cole aqui a URL do Apps Script publicado (termina em /exec)
+  const SHEETS_URL = "https://script.google.com/macros/s/AKfycbzSBXGmDA6GUxhhUGx41GavM8RCFGuCNI3REY5BW2tPEZzP1kx53nEhbXDFjGCeFzTE/exec";
+
+  const bgLogo = document.getElementById('bgLogo');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!prefersReducedMotion) {
+    const MAX_SHIFT = 18;
+    window.addEventListener('mousemove', (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 2;
+      const y = (e.clientY / window.innerHeight - 0.5) * 2;
+      bgLogo.style.transform = `translate(${-x * MAX_SHIFT}px, ${-y * MAX_SHIFT}px)`;
+    });
+  }
+
+  function enhanceSelect(select) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'custom-select';
+    select.parentNode.insertBefore(wrapper, select);
+    wrapper.appendChild(select);
+    select.classList.add('select-native');
+    select.tabIndex = -1;
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'select-trigger';
+    trigger.innerHTML = '<span class="select-trigger-text"></span>' +
+      '<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg>';
+    wrapper.appendChild(trigger);
+
+    const panel = document.createElement('div');
+    panel.className = 'select-panel';
+    panel.setAttribute('role', 'listbox');
+    wrapper.appendChild(panel);
+
+    const triggerText = trigger.querySelector('.select-trigger-text');
+
+    function buildOptions() {
+      panel.innerHTML = '';
+      Array.from(select.options).forEach((opt) => {
+        const div = document.createElement('div');
+        div.className = 'select-option' + (opt.selected ? ' selected' : '');
+        div.setAttribute('role', 'option');
+        div.textContent = opt.textContent;
+        div.dataset.value = opt.value;
+        div.addEventListener('click', () => {
+          select.value = opt.value;
+          select.dispatchEvent(new Event('change'));
+          closePanel();
+        });
+        panel.appendChild(div);
+      });
+    }
+
+    function syncTrigger() {
+      triggerText.textContent = select.options[select.selectedIndex] ? select.options[select.selectedIndex].textContent : '';
+      panel.querySelectorAll('.select-option').forEach((div) => {
+        div.classList.toggle('selected', div.dataset.value === select.value);
+      });
+    }
+
+    function openPanel() { wrapper.classList.add('open'); }
+    function closePanel() { wrapper.classList.remove('open'); }
+
+    trigger.addEventListener('click', () => {
+      wrapper.classList.contains('open') ? closePanel() : openPanel();
+    });
+
+    select.addEventListener('change', syncTrigger);
+
+    document.addEventListener('click', (e) => {
+      if (!wrapper.contains(e.target)) closePanel();
+    });
+
+    buildOptions();
+    syncTrigger();
+  }
+
+  document.querySelectorAll('select').forEach(enhanceSelect);
+
+  const form = document.getElementById('form');
+  const anonimo = document.getElementById('anonimo');
+  const nome = document.getElementById('nome');
+  const contato = document.getElementById('contato');
+  const submitBtn = document.getElementById('submitBtn');
+  const errBox = document.getElementById('errBox');
+  const formCard = document.getElementById('formCard');
+  const doneCard = document.getElementById('doneCard');
+  const protoText = document.getElementById('protoText');
+
+  anonimo.addEventListener('change', () => {
+    const on = anonimo.checked;
+    nome.disabled = on;
+    contato.disabled = on;
+    if (on) { nome.value = ''; contato.value = ''; }
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errBox.classList.add('hidden');
+
+    if (SHEETS_URL.indexOf('COLE_AQUI') !== -1) {
+      errBox.textContent = 'A URL do Apps Script ainda não foi configurada neste arquivo.';
+      errBox.classList.remove('hidden');
+      return;
+    }
+
+    const mensagem = document.getElementById('mensagem').value.trim();
+    if (!mensagem) return;
+
+    const payload = {
+      tipo: form.tipo.value,
+      anonimo: anonimo.checked,
+      nome: nome.value.trim(),
+      contato: contato.value.trim(),
+      setorOrigem: document.getElementById('setorOrigem').value.trim(),
+      setorRelacionado: document.getElementById('setorRelacionado').value.trim(),
+      mensagem: mensagem
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Enviando...';
+
+    try {
+      const res = await fetch(SHEETS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (!data.ok) throw new Error(data.error || 'Erro desconhecido.');
+
+      protoText.textContent = data.protocolo;
+      formCard.classList.add('hidden');
+      doneCard.classList.remove('hidden');
+    } catch (err) {
+      errBox.textContent = 'Não foi possível enviar agora. Tente novamente em instantes.';
+      errBox.classList.remove('hidden');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Enviar Mensagem';
+    }
+  });
+
+  document.getElementById('newBtn').addEventListener('click', () => {
+    form.reset();
+    nome.disabled = false;
+    contato.disabled = false;
+    doneCard.classList.add('hidden');
+    formCard.classList.remove('hidden');
+  });
+</script>
+</body>
+</html>
